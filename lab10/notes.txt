@@ -1,0 +1,13 @@
+Lab 10 - Observe Answers
+
+1. In `trace 32 grep hello README` why do you see only `read`, and not `open` or `close`?
+Because 32 = 2^5, which only sets bit 5 in `trace_mask`. In xv6, `SYS_read` is 5, whereas `SYS_open` is 15 and `SYS_close` is 21. The check `(p->trace_mask >> num) & 1` is only non-zero for `num == 5` (`read`).
+
+2. In `forkforkfork`, three different pids print lines. Which line of code from Part 2 makes that possible?
+The line `np->trace_mask = p->trace_mask;` inside `fork()` in `kernel/proc.c`, which copies the parent's trace mask to every newly created child process.
+
+3. In `trace 65536 echo hi` the trace line is printed between "hi" and the new line. Why? (How many times does `echo` call `write`?)
+`echo` calls `write()` twice: first to write `"hi"` (2 bytes) and second to write `"\n"` (1 byte). Because `syscall()` prints the trace line immediately after `syscalls[num]()` returns, the trace output for the first `write` is printed right after `"hi"` is written to the console and before the second `write` prints `"\n"`.
+
+4. Which mask traces both `open` (15) and `close` (21), and nothing else?
+(1 << 15) | (1 << 21) = 32768 + 2097152 = 2129920.
