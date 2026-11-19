@@ -1,0 +1,13 @@
+Lab 13 (xv6) - Observe Answers
+
+1. Without the lock, why do the letters mix? (How many system calls does one line cost?)
+Each 31-character line (30 letters + '\n') costs 31 separate `write(1, p, 1)` system calls. Because xv6 runs with 3 CPUs in QEMU and can schedule both parent and child concurrently (or preempt between `write()` calls), their single-character writes interleave on the console.
+
+2. With the lock every line is whole. Which two lines of `mix.c` make one line a critical section?
+`sem_down(3);` before the `for` loop and `sem_up(3);` after the `for` loop in `lines()`.
+
+3. In `sem_down` the test is `while (s->value == 0)`, not `if`. Why can a process wake up and still find 0?
+`wakeup(s)` wakes all processes sleeping on `s` (not just one). If two processes wake up when `sem_up` increments `value` to 1, the first one to re-acquire `s->lock` takes that 1 unit (`value` becomes 0 again), so the second woken process must re-check in a `while` loop and go back to sleep.
+
+4. `sem_down` calls `release(&s->lock)` BEFORE `sleep()`. What would go wrong if it slept holding the spinlock?
+Deadlock: `sem_up()` must call `acquire(&s->lock)` to increment `s->value` and call `wakeup(s)`. If the sleeping process still held `s->lock`, `sem_up()` would spin forever waiting for the lock, and the sleeper would never be woken up.
