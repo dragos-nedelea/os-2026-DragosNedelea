@@ -1,0 +1,7 @@
+Lab 14 - Observe Answers
+
+1. How many addresses does `backtrace` print? What does each one point to?
+`backtrace` prints 3 return addresses. Each address points to the instruction immediately following a `call` (`jal`/`jalr`) in the kernel call chain on the current process's kernel stack (`syscall` -> `usertrap` -> `uservec`/trap return path), all within the single 4096-byte kernel stack page bounded by `PGROUNDUP(fp)`.
+
+2. Why must `sigreturn` restore the saved registers? What would break without it?
+When the timer interrupt diverts execution to `alarm_handler`, the handler executes in user mode and overwrites caller-saved registers (`a0`–`a7`, `t0`–`t6`, `ra`) as well as changing `epc`. Without saving the entire `trapframe` before running the handler and restoring it in `sigreturn()`, the interrupted program would resume with corrupted register values (including `a0`, loop counters, and `epc`) and crash or compute wrong results (failing `alarmtest` `test1` and `test2`).
