@@ -1,0 +1,7 @@
+Lab 18 - Observe Answer
+
+What exactly does `thread_switch` save and load? Why is `ra` the register that makes execution continue in the other thread?
+
+`thread_switch(struct context *old, struct context *new)` saves the 14 RISC-V callee-saved registers (`ra`, `sp`, and `s0`–`s11`, 8 bytes each = 112 bytes) from the outgoing thread into `old` (`a0`), and loads those same 14 registers from `new` (`a1`) for the incoming thread.
+
+`ra` (the return address register) is what makes execution continue in the other thread because `thread_switch` ends with `ret` (which jumps to the address in `ra`). For a newly created thread, `thread_create()` sets `ra` to `func`, so `ret` jumps directly to the thread's entry function on its own stack (`sp`). For a thread that previously yielded, `ra` holds the return address inside `thread_schedule()` right after `thread_switch`, so `ret` resumes that thread right where it yielded.
